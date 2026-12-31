@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>llm-v0: a small language model in your browser</title>
+  <meta name="description" content="Chat with a 110M-parameter language model built from scratch. It runs entirely in your browser.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%230f766e'/><path d='M5 4v8h6' stroke='white' stroke-width='2' fill='none'/></svg>">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <h1>llm-v0</h1>
+    <p>A 110-million-parameter language model, built from scratch and trained on one gaming GPU.
+      It runs in this page, on your own device: what you type is never sent anywhere.</p>
+    <p class="links">
+      <a href="https://github.com/aakhalilian/llm-v0">Code and write-ups</a>
+      <a href="https://huggingface.co/k3ntaki/llm-v0-110m">Model card</a>
+    </p>
+  </header>
+
+  <main>
+    <section id="loader" aria-label="Load the model">
+      <p><strong>Keep expectations low.</strong> It's about the size of the smallest GPT-2. It writes fluent
+        English, but it often makes things up, gets arithmetic wrong, and doesn't refuse harmful requests.</p>
+      <button id="start" class="primary" type="button" disabled>Download the model (111 MB) and start</button>
+      <div id="progress-area" hidden>
+        <label id="progress-text" for="progress" role="status"></label>
+        <progress id="progress" max="1"></progress>
+      </div>
+      <p class="hint">Downloaded once, then kept by your browser. Best on a computer; phones are slower.</p>
+      <noscript>This page needs JavaScript: the model itself is written in it.</noscript>
+    </section>
+
+    <section id="chat" aria-label="Chat" hidden>
+      <div id="examples">
+        <p>Ask something, or try one of these. It often makes things up, so check anything that matters.</p>
+        <button type="button">What is photosynthesis?</button>
+        <button type="button">Give me three tips for a job interview.</button>
+        <button type="button">Explain what a black hole is to a child.</button>
+        <button type="button">Write a short poem about the sea.</button>
+        <button type="button">What is 7 + 5?</button>
+      </div>
+
+      <ol id="messages" aria-live="polite"></ol>
+
+      <form id="composer">
+        <label class="visually-hidden" for="prompt">Your message</label>
+        <textarea id="prompt" rows="2" placeholder="Message the model"></textarea>
+        <button id="send" class="primary" type="submit">Send</button>
+        <button id="stop" type="button" hidden>Stop</button>
+        <p id="status"></p>
+        <button id="clear" class="quiet" type="button">New chat</button>
+        <details>
+          <summary>Settings</summary>
+          <div class="setting">
+            <label for="temperature">Temperature <output id="temperature-value" for="temperature"></output></label>
+            <input id="temperature" type="range" min="0" max="1.5" step="0.1" value="0.7">
+            <p class="hint">0 always picks the most likely word. Higher is more varied, with more mistakes.</p>
+          </div>
+          <div class="setting">
+            <label for="max-tokens">Longest reply, in tokens <output id="max-tokens-value" for="max-tokens"></output></label>
+            <input id="max-tokens" type="range" min="20" max="400" step="20" value="200">
+            <p class="hint">A token is a word or a piece of one.</p>
+          </div>
+        </details>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,32 @@
+# Publishes web/ (the browser demo) to GitHub Pages whenever it changes on main.
+# Needs one manual step first: repo Settings -> Pages -> Source: "GitHub Actions".
+name: Publish the browser demo
+
+on:
+  push:
+    branches: [main]
+    paths: ["web/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:      # also allows starting it by hand from the Actions tab
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write         # how deploy-pages proves to GitHub Pages where the files came from
+
+concurrency:
+  group: pages            # one deployment at a time
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: web
+      - uses: actions/deploy-pages@v5
+        id: deployment

@@ -857,3 +857,26 @@ the gain; independent checks (scripted behaviour, reply loss) keep it honest.
 system RAM instead of failing. PyTorch only releases its memory cache when an
 allocation fails, so the cache can grow past the card and everything slows
 ~10x. `torch.cuda.set_per_process_memory_fraction` caps it.
+
+## The browser demo
+
+**Quantization:** storing numbers with fewer bits. Ours keeps each weight as a whole
+number from -127 to 127 (8 bits, "int8") plus one float per matrix row, the scale.
+A quarter of the size, and the loss on chat replies went from 1.3426 to 1.3427.
+
+**Post-training quantization:** rounding the weights of a finished model, with no
+further training. (Quantization-aware training rounds during training instead,
+and is worth it at 4 bits or fewer.)
+
+**safetensors:** a simple file format for weights: a JSON header with names, shapes and
+offsets, then the raw numbers. Unlike a PyTorch .pt file (pickle), it can't run code
+when opened, so it's safe to download.
+
+**Web Worker:** a second JavaScript thread in the browser. The model runs there so the
+page stays responsive. The two only exchange messages.
+
+**Cache Storage:** where a web page can keep downloaded files on the visitor's disk. It's why
+the 111 MB are fetched once.
+
+**Static hosting (GitHub Pages):** a server that only hands out files and runs nothing. Enough
+here, because the visitor's own device does the computing.

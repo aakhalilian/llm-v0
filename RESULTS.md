@@ -242,6 +242,16 @@ m11b_dpo was trained on this judge's preferences, so its win rate is partly "lea
 m10_chat and m11_dpo never saw the judge (a fair read: m11_dpo is no better than the base).
 DPO val reward accuracy 69%; chosen log-prob ratio fell only to ~-0.9 (m11_dpo: ~-12).
 
+## Browser demo: 8-bit weights and JavaScript
+
+m11b_dpo, one int8 scale per matrix row (`scripts/export_web.py`). Loss: 320 held-out chat rows. JavaScript: one CPU
+thread, Node 22, 90 greedy tokens. Details: docs/13_browser_demo.md.
+
+| weights | file | reply loss | JS vs PyTorch, max logit difference | greedy text | JS tokens/s |
+|---|---|---|---|---|---|
+| 32-bit | 441 MB | 1.3426 | 8.9e-06 | identical | 7.9 |
+| **8-bit** | **111 MB** | **1.3427** | 1.1e-05 | identical | 9.1 |
+
 ## Run log (appended automatically by train.py)
 
 | date | run | notes | params (total / non-emb) | tokens | train loss | val loss | tok/s | MFU | peak mem | time |

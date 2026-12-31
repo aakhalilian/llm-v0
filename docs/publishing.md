@@ -2,7 +2,8 @@
 
 Three places. The model repo and GitHub are free; a Gradio Space needs a paid Hugging Face PRO
 subscription (checked 2026-12-31: creating one on a free account fails with "402 Payment Required").
-Without PRO, skip the Space: the README explains how to run the same demo locally.
+Without PRO, skip the Space: the browser demo (section 4) is free, and the README explains how to run the
+Gradio demo locally.
 
 | where | what | from |
 |---|---|---|
@@ -70,6 +71,21 @@ git log --format="%h %an <%ae> %s"      # check the author line first
 git remote add origin https://github.com/<you>/llm-v0.git
 git push -u origin main
 ```
+
+## 4. The browser demo (GitHub Pages)
+
+The page is `web/`; its weights go into the model repo, because GitHub refuses files over 100 MB.
+
+```powershell
+python scripts/export_web.py          # after export_for_hub.py: makes and checks publish/hub_web
+python scripts/serve_web.py           # try it: http://127.0.0.1:8000
+publish\.venv-space\Scripts\hf upload <you>/llm-v0-110m publish/hub_web web --commit-message "8-bit weights for the browser demo"
+```
+
+Then on github.com: repo → Settings → Pages → Source: **GitHub Actions**, and push. The workflow in
+`.github/workflows/pages.yml` publishes `web/` to `https://<github-name>.github.io/llm-v0/`. For another
+account, change the weights address in `web/download.js`. When you publish new weights, raise the number in
+`CACHE_NAME` there too, or returning visitors keep the old ones.
 
 ## Licences
 

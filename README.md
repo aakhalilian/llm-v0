@@ -7,8 +7,12 @@ ablation against the baseline.
 
 The goal is understanding, not a strong model.
 
+**Try it in your browser:** [aakhalilian.github.io/llm-v0](https://aakhalilian.github.io/llm-v0/). The model runs
+on your own device, in plain JavaScript (a 111 MB download, once). How it works:
+[docs/13_browser_demo.md](docs/13_browser_demo.md).
+
 **Weights and model card:** [k3ntaki/llm-v0-110m](https://huggingface.co/k3ntaki/llm-v0-110m) on
-Hugging Face. To chat with it, see [Run the demo](#run-the-demo).
+Hugging Face. To compare the three training stages, see [Run the demo](#run-the-demo).
 
 **Where it ended up:** a 110M-parameter chat model (GPT-2-small sized), pretrained on 3B tokens in
 36 hours, then chat-tuned, trained on arithmetic with GRPO and on AI-judged preferences with DPO.
@@ -61,7 +65,8 @@ python sample.py --run baseline --prompt "Tom found a tiny dragon"
 ```
 
 `python -m pytest` runs the tests. Those in `tests/test_environment.py` need a CUDA GPU, and
-the judge tests are skipped unless the milestone 11b judge is downloaded.
+the judge tests are skipped unless the milestone 11b judge is downloaded. The browser demo's tests need
+[Node.js](https://nodejs.org) and are skipped without it.
 
 New to this? Read [docs/](docs/) in order, starting with
 [00_milestone_setup.md](docs/00_milestone_setup.md), with [GLOSSARY.md](GLOSSARY.md) open next to it.
@@ -94,6 +99,7 @@ llm-v0/
 │   ├── 11_milestone_constitutional_ai.md
 │   ├── 12_milestone_grpo.md
 │   ├── 11b_milestone_strong_judge.md
+│   ├── 13_browser_demo.md     the model in plain JavaScript, and 8-bit weights
 │   └── publishing.md          how to upload the model and the demo Space
 ├── pyproject.toml       pytest configuration only
 │
@@ -129,6 +135,7 @@ llm-v0/
 │   ├── behaviour.py       (M11) scripted checks used only to MEASURE: declines, invented persona, repetition
 │   ├── arithmetic.py      (M12) generated arithmetic problems (6 levels) + the checker (reward)
 │   ├── grpo.py            (M12) group advantages, per-token log-probs, KL estimate, the GRPO loss
+│   ├── quantize.py        (web) 8-bit weights, one scale per row
 │   └── hf_judge.py        (M11b) external judge (Qwen3-4B) for AI feedback; training only
 │
 ├── scripts/             small runnable entry points
@@ -170,12 +177,16 @@ llm-v0/
 │   ├── prepare_arithmetic_sft.py (M12) cold-start SFT data: script-answered problems + M10 rows
 │   ├── plot_grpo.py              (M12) GRPO reward and held-out accuracy curves
 │   ├── judge_winrate.py          (M11b) head-to-head win rate vs a baseline, judged by Qwen3-4B
+│   ├── export_web.py             (web) 8-bit weights for the browser demo, checked against PyTorch
+│   ├── serve_web.py              (web) try the browser demo on this machine
 │   └── export_for_hub.py         (publish) model repo + Space folders, verified against the checkpoints
 ├── train.py             (M3) training loop, logs a CSV per run
 ├── sample.py            (M3) generate text from a checkpoint
 ├── chat.py              (M10) chat with a fine-tuned model (interactive or --prompt); batch_replies (M11)
 ├── train_dpo.py         (M11) DPO training on preference pairs
 ├── train_grpo.py        (M12) GRPO on arithmetic
+├── web/                 (web) the browser demo: tokenizer, model, sampling and page in plain JavaScript
+├── .github/workflows/   (web) publishes web/ to GitHub Pages
 ├── space/               (publish) the Gradio demo: app.py, inference.py (CPU), requirements, Space card
 ├── hub/MODEL_CARD.md    (publish) the model card for the Hugging Face model repo
 ├── LICENSE              Apache-2.0
@@ -184,7 +195,7 @@ llm-v0/
 ├── data/                downloaded and tokenized data      (not committed), except data/cai/*.txt (the hand-written M11
 │                        prompts) and data/tokenizer_mix/bpe_32768.json (the 32k tokenizer)
 │                        (M8.5's big data lives on D:/llm-data; set LLM_DATA_DIR to move it)
-├── publish/             built by scripts/export_for_hub.py: hub_model/, hub_space/ (not committed)
+├── publish/             built by scripts/export_for_hub.py: hub_model/, hub_space/; hub_web/ by export_web.py (not committed)
 ├── runs/                one folder per run: config, CSV log, checkpoints (not committed)
 └── plots/               loss curves and figures
 ```

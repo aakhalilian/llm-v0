@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "Only here so Node treats these files as modules when tests/test_web.py runs check.js. Nothing to install."
+}
