@@ -85,20 +85,22 @@ notice in a model this small. So the JavaScript is compared with PyTorch number 
 - **Model:** on the real weights, the largest logit difference is about 1e-5, and the greedy text is
   identical for three prompts, with both 32-bit and 8-bit weights.
 - **Sampling:** the same tokens survive top-k and top-p, with the same probabilities.
-- **The page itself** was tried in Chrome: first and second visit, a failed download and retry,
+- **The page itself** was tried in Chrome: first and second visit, dropped and stalled downloads,
   follow-up questions, Stop, a message that's too long, and a phone-sized screen. Other browsers
   and real phones haven't been tested.
 
 The hardest part to translate was one line, the tokenizer's split pattern. JavaScript has no possessive
 quantifiers (`?+`, `++`), and its `\s` covers slightly different characters than Python's `regex`.
 
-## 5. Three details worth reading
+## 5. Four details worth reading
 
 - **The worker** ([web/worker.js](../web/worker.js)): on the page's own thread, each token would freeze
   the page for 0.1 s. The worker also has to pause after every token, or it would never see "stop".
 - **Reusing the cache between turns** (`reply()` in [web/chat.js](../web/chat.js)): the new prompt repeats
   the whole conversation. Everything identical to what's already cached is skipped, so only the new
   message is read.
+- **Resuming the download** (`download()` in [web/download.js](../web/download.js)): on a slow line, 111 MB
+  rarely arrive in one go. The page keeps what it has and asks for the rest with an HTTP `Range` header.
 - **Text safety:** everything enters the page through `textContent`. A model can write
   `<script>`, and it must stay text.
 

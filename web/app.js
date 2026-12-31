@@ -185,7 +185,7 @@ const handlers = {
       setProgress(message, 0);
       element("start").hidden = false;
       element("start").disabled = false;
-      element("start").textContent = "Try again";
+      element("start").textContent = "Continue";
     }
   },
 };

@@ -38,28 +38,7 @@ async function getFile(url, onProgress = () => {}) {
   const stored = await cache?.match(url);
   if (stored) return stored.arrayBuffer();
 
-  let response;
-  try {
-    response = await fetch(url);
-  } catch {
-    throw new Error("The download couldn't start. Check your internet connection.");
-  }
-  if (!response.ok) throw new Error(`The download failed (error ${response.status}).`);
-
-  // Read it piece by piece, so the page can show progress.
-  const total = Number(response.headers.get("Content-Length")) || 0;
-  const pieces = [];
-  let received = 0;
-  for (const reader = response.body.getReader(); ;) {
-    const { done, value } = await reader.read().catch(() => {
-      throw new Error("The download was interrupted.");
-    });
-    if (done) break;
-    pieces.push(value);
-    received += value.length;
-    onProgress(received, total);
-  }
-  const file = new Blob(pieces);
+  const file = await download(url, onProgress);
 
   // Storing it can fail (disk full, private window). The model still works; it just isn't kept.
   try {
@@ -68,6 +47,82 @@ async function getFile(url, onProgress = () => {}) {
     console.warn("couldn't store the file for next time:", error);
   }
   return file.arrayBuffer();
+}
+
+/*
+DOWNLOADS THAT SURVIVE A BAD CONNECTION
+111 MB takes minutes on a slow line, and slow lines also drop. So the pieces
+that have arrived are kept, and after a break we ask the server for the rest
+only ("Range: bytes=5000000-"). The page gives up after several tries in a
+row that brought nothing new; its "Continue" button then continues from the
+same point, because the pieces stay in `partial`.
+*/
+const MAX_FAILED_TRIES = 5;
+const STALL_MS = 20_000;       // no data for this long counts as a dropped connection
+const partial = new Map();     // url -> {pieces, received, total}
+
+async function download(url, onProgress) {
+  if (!partial.has(url)) partial.set(url, { pieces: [], received: 0, total: 0 });
+  const state = partial.get(url);
+
+  let failedTries = 0;
+  while (true) {
+    const before = state.received;
+    try {
+      await downloadRest(url, state, onProgress);
+      break;
+    } catch (error) {
+      if (error.permanent) throw error;                       // e.g. "not found": asking again won't help
+      failedTries = state.received > before ? 0 : failedTries + 1;
+      if (failedTries >= MAX_FAILED_TRIES) {
+        throw new Error("The download keeps getting interrupted. Check your connection, then continue.");
+      }
+      await new Promise((resolve) => setTimeout(resolve, 1000 * 2 ** failedTries));   // 1, 2, 4, ... seconds
+    }
+  }
+  partial.delete(url);
+  return new Blob(state.pieces);
+}
+
+/** One request for everything we don't have yet. Throws if it breaks off; `state` keeps what arrived. */
+async function downloadRest(url, state, onProgress) {
+  const controller = new AbortController();
+  let stallTimer = 0;
+  const expectData = () => {
+    clearTimeout(stallTimer);
+    stallTimer = setTimeout(() => controller.abort(), STALL_MS);
+  };
+
+  try {
+    expectData();
+    const headers = state.received > 0 ? { Range: `bytes=${state.received}-` } : {};
+    const response = await fetch(url, { headers, signal: controller.signal });
+    if (!response.ok) {
+      const error = new Error(`The download failed (error ${response.status}).`);
+      error.permanent = response.status >= 400 && response.status < 500 && ![408, 429].includes(response.status);
+      throw error;
+    }
+    if (response.status !== 206) {   // 206 = "here is the part you asked for"; anything else is the whole file
+      state.pieces = [];
+      state.received = 0;
+    }
+    // Content-Length counts this response only, so add what we already had.
+    const length = Number(response.headers.get("Content-Length")) || 0;
+    state.total = length ? state.received + length : 0;
+
+    const reader = response.body.getReader();
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      expectData();
+      state.pieces.push(value);
+      state.received += value.length;
+      onProgress(state.received, state.total);
+    }
+    if (state.total && state.received < state.total) throw new Error("The connection closed early.");
+  } finally {
+    clearTimeout(stallTimer);
+  }
 }
 
 async function openCache() {
