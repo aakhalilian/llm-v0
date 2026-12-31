@@ -1,0 +1,4 @@
+# Only used to configure pytest: run tests with `python -m pytest`.
+[tool.pytest.ini_options]
+pythonpath = ["."]   # lets tests `import llm` from the project root
+testpaths = ["tests"]

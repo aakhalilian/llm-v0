@@ -1,0 +1,27 @@
+# Install with:  pip install -r requirements.txt   (inside the .venv)
+#
+# The extra index makes pip fetch the CUDA build of PyTorch. Without it, pip on
+# Windows installs the CPU-only build and nothing runs on the GPU.
+# cu128 = CUDA 12.8; any recent NVIDIA driver supports it.
+--extra-index-url https://download.pytorch.org/whl/cu128
+
+# Pinned to the versions verified by check_env.py on 2026-12-23.
+torch==2.11.0+cu128
+
+# torch.compile needs Triton. Official Triton is Linux-only; this is the
+# community Windows build. Its version must match torch (torch 2.11 <-> Triton 3.7).
+triton-windows==3.7.1.post27; sys_platform == "win32"
+
+numpy==2.5.5           # memory-mapped uint16 token files
+regex==2026.12.19      # Unicode-aware regex (\p{L}) for tokenizer pre-splitting
+datasets==5.2.0        # downloading TinyStories (data only, never models)
+tiktoken==0.14.0       # ONLY to compare compression against our own tokenizer
+matplotlib==3.11.2     # loss curves, expert-usage plots, attention heatmaps
+pytest==9.2.0          # tests
+tqdm==4.70.2           # progress bars
+
+# Milestone 11b ONLY: runs the external judge (Qwen3-4B-Instruct-2507) that labels preference pairs.
+# Our own model never uses these; skip them unless you rerun M11b.
+transformers==5.27.1
+safetensors==0.8.0
+accelerate==1.16.0        # loads the judge straight onto the GPU (device_map)

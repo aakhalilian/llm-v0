@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Virtual environment
+.venv*/
+
+# Large or regenerable artifacts
+data/*
+!data/cai/
+# ...and the 32k tokenizer (0.4 MB): the chat, CAI and demo tests need it in a fresh clone
+!data/tokenizer_mix/
+data/tokenizer_mix/*
+!data/tokenizer_mix/bpe_32768.json
+runs/
+*.bin
+*.pt
+
+# Publish package (built by scripts/export_for_hub.py; holds weights)
+publish/
+*.safetensors
+
+# Private: the project brief stays local
+CLAUDE.MD
+CLAUDE.md
+# Session notes and local tool settings
+task.md
+.claude/
+.env
