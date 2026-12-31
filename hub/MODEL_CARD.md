@@ -31,8 +31,8 @@ one RTX 3060 (12 GB).
 states made-up facts, gets arithmetic wrong, and does not refuse harmful requests. Don't rely on
 anything it says.
 
-Code, write-ups for each milestone and a small chat demo to run locally:
-[GitHub](https://github.com/YOUR_GITHUB_USERNAME/llm-v0)
+**[Try it in your browser](https://YOUR_GITHUB_USERNAME.github.io/llm-v0/)**: it runs on your own device (111 MB download).
+Code and write-ups for each milestone: [GitHub](https://github.com/YOUR_GITHUB_USERNAME/llm-v0)
 
 ## What's in this repo
 
@@ -43,6 +43,7 @@ Code, write-ups for each milestone and a small chat demo to run locally:
 | `variants/base/model.safetensors` | the pretrained base model (continues text, doesn't chat) |
 | `config.json`, `tokenizer.json` | architecture and tokenizer (shared by all three) |
 | `llm/`, `inference.py` | the project's own model code, needed to run it |
+| `web/` | the final model with 8-bit weights, for the browser demo |
 
 The architecture is a standard dense transformer, but it has bias terms together with QK-norm,
 which no standard `transformers` class supports exactly, so it runs with its own small code rather
